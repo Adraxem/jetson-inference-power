@@ -9,7 +9,7 @@ Given a budget (a peak-power ceiling and/or an energy-per-inference ceiling), it
   4. ranks the survivors by an objective (throughput / speed proxy),
   5. computes the PARETO FRONT over (peak_power, energy_per_inf, speed) and
      highlights where minimizing peak power CONFLICTS with minimizing energy
-     — the peak-vs-energy paradox the thesis is about.
+     — the peak-vs-energy paradox this study is about.
 
 Outputs a ranked table + a Pareto CSV + a plot.
 

@@ -1,6 +1,6 @@
 """
 power/waveform_features.py — turn a PowerTrace into the scalar features that are
-the *object of study* in this thesis (RQ1): peak, transient sharpness, thermal
+the *object of study* in this study (RQ1): peak, transient sharpness, thermal
 ramp, and energy-per-inference — not just average power.
 
 These are exactly the targets the predictor (RQ2) learns and the optimizer (RQ3)

@@ -1,5 +1,4 @@
 # Experimental Design & Methodology
-### Managing the Power Behavior of ML Inference — from Edge Device to Data Center
 
 This document describes exactly what the experiment does: which models we run, in
 which configurations, on what data, what we measure, and what predictive model we
@@ -32,7 +31,7 @@ exist on real hardware.
 ### Models (real, torchvision)
 `resnet18`, `resnet50`, `mobilenet_v3_large`.
 *(Future: `yolov8n` needs `ultralytics`; `llama-3.2-1b` needs transformers; these are
-add-ons. True INT8/INT4 needs a TensorRT engine — future work.)*
+add-ons. INT8 and INT4 run through TensorRT, see `data/waveforms_trt.csv`.)*
 
 ### Configuration axes (the "deployment levers")
 | Lever | Values |
@@ -83,7 +82,7 @@ power can be predicted without measuring it.
 - **Model:** a **Gradient Boosting Regressor** (scikit-learn), **one regressor per target**
   (multi-output). Chosen for robustness on small data, no GPU needed, and interpretable
   feature importances. *(An alternative `--backend mlp` trains a small PyTorch MLP — the
-  "small learned model" named in the proposal.)*
+  "small learned model".)*
 - **Evaluation:** 80/20 train/test split; report **R² and MAE per target**, plus feature
   importances.
 - **Interpretation of results:** power/energy targets (peak, avg, energy) predict well
@@ -125,7 +124,7 @@ Nano cannot reproduce a multi-GPU spike — it is modeled from the measured per-
 ## How to reproduce (Orin)
 
 ```bash
-cd ~/Desktop/thesis_experiment
+cd jetson-inference-power
 bash run_all.sh          # scope editable at the top of the script
 ```
 

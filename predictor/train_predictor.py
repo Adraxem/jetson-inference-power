@@ -8,7 +8,7 @@ Two interchangeable backends:
   * "gbm"  : sklearn GradientBoosting (one regressor per target). Default — robust
              on small datasets, no GPU needed, gives feature importances.
   * "mlp"  : a small PyTorch multi-output MLP (used if torch is installed and
-             --backend mlp). This is the "small learned model" the proposal names.
+             --backend mlp). This is a small learned model.
 
 Targets = WaveformFeatures.target_names():
     p_peak_w, p_avg_w, peak_to_avg, dpdt_max_w_per_s,

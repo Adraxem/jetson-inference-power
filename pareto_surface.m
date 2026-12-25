@@ -1,5 +1,5 @@
 function pareto_surface()
-% PARETO_SURFACE  Interactive 3D trade-off surface for the edge-inference thesis.
+% PARETO_SURFACE  Interactive 3D trade-off surface for the edge-inference study.
 %
 %   Reads results/surface_data.csv (exported by export_for_matlab.py / run_all.bat)
 %   and draws a parula-colored surface of SPEED vs (PEAK POWER, ENERGY/INFERENCE),
@@ -8,7 +8,7 @@ function pareto_surface()
 %   The figure is fully interactive: drag with the mouse to rotate (rotate3d is on),
 %   scroll to zoom. This is the transient-aware deployment trade-off (RQ3).
 %
-%   Usage:   >> pareto_surface           % from the thesis_experiment folder
+%   Usage:   >> pareto_surface           % from the repo folder
 %
 %   Requires: the CSV above. Run run_all.bat first (or: py -3.12 export_for_matlab.py).
 

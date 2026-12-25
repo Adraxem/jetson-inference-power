@@ -1,80 +1,57 @@
-# thesis_experiment
+# jetson-inference-power
 
-![CI](https://github.com/Adraxem/thesis_experiment/actions/workflows/ci.yml/badge.svg)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Python](https://img.shields.io/badge/python-3.12-blue.svg)
+How much power and energy does a vision model use on a Jetson Orin Nano, and how much do precision, batch size and power mode change it?
 
+This repo has the measurement code, the data and the plots. All results below come from the board's own power sensor (INA3221).
 
-Experiment scaffold for **"Managing Power Behavior of ML Inference: From Edge Device
-to the Data Centers"** (Yildiz, M.Sc. proposal v4). Target device: **NVIDIA Jetson
-Orin Nano**. Small LLM: **Llama-3.2-1B**.
+![Energy per iteration against batch size, for three power modes](results/figures/compare_energy.png)
 
-Everything runs **today on your laptop** with a synthetic power model, and switches
-to **real measurement** automatically when run on the Orin (aarch64 + INA3221 rails).
-That lets you build/debug the whole pipeline before hardware time.
+*PyTorch runs, averaged over FP16 and FP32. One iteration is one batch.*
 
-## Maps to your research questions
+## What was measured
 
-| RQ | Question | Files |
-|----|----------|-------|
-| Q1 | How do deployment settings shape the measured power *waveform*? | `run_sweep.py`, `power/telemetry.py`, `power/waveform_features.py` |
-| Q2 | Can a small model predict the waveform from settings? | `predictor/train_predictor.py`, `predictor/synthetic.py` |
-| Q3 | Given a power/energy budget, which config is best? | `optimizer/optimize.py` |
-| Q4 | Feed one Orin into a data-center model for facility scale? | `datacenter/scale_up.py` (OpenG2G export) |
+| Dataset | Rows | Models | Settings |
+|---|---|---|---|
+| `data/waveforms.csv` (PyTorch) | 540 | ResNet-18, ResNet-50, MobileNetV3-Large | FP32, FP16; batch 1 to 16; 15W, 25W, MAXN; inference and training |
+| `data/waveforms_trt.csv` (TensorRT) | 540 | same three | FP32, FP16, INT8, INT4; batch 1 to 16; 15W, 25W, MAXN; inference |
 
-## The two "models to train"
-1. **The inference models you benchmark** — ResNet, MobileNet, YOLOv8n, Llama-3.2-1B
-   (`models/`). These are run under load so their power waveform is measured; on the
-   Orin they go PyTorch → ONNX → TensorRT (FP16/INT8/…).
-2. **The predictor you actually train** (`predictor/train_predictor.py`) — a small
-   GBM (default) or PyTorch MLP that learns *config → waveform features*. This is the
-   ML core of Q2.
+Each setting was run three times.
 
-## Install
+## What came out
+
+TensorRT inference, energy compared with FP32 at the same model, batch size and power mode (median over 45 settings):
+
+| Precision | Energy vs FP32 |
+|---|---|
+| FP16 | 0.48x |
+| INT8 | 0.27x |
+| INT4 | 0.48x |
+
+- INT8 used the least energy. INT4 did no better than FP16 here.
+- Peak power stayed between 7.7 W and 22.8 W over all runs.
+
+## Limits
+
+- The sensor was read about every 5 ms, so faster spikes are not visible.
+- Accuracy after quantization was not measured, so this shows cost only.
+- The predictor in `predictor/` is scored on a random split. Repeats of one setting can land on both sides, so its scores (R² 0.98 for peak power) are optimistic for settings it has not seen.
+- `datacenter/` is a simple scaling sketch, not a measurement.
+
+## Run it
+
 ```bash
 pip install -r requirements.txt
-# On the Orin: use the NVIDIA JetPack wheels for torch/torchvision + `sudo pip install jetson-stats`.
-# TensorRT/pycuda come with JetPack — do NOT pip install them on the device.
+python run_sweep.py --smoke --out data/smoke.csv     # on a laptop: made-up power numbers, only checks that the code runs
 ```
 
-## Quickstart (laptop — synthetic power)
+On a Jetson Orin, check your power mode IDs with `sudo nvpmodel -q`, then:
+
 ```bash
-python config.py                                   # inspect the config space
-python run_sweep.py --smoke                         # tiny end-to-end sweep -> data/waveforms.csv
-python -m predictor.synthetic                        # 1200-row synthetic dataset
-python -m predictor.train_predictor                  # train predictor -> results/predictor.pkl
-python -m optimizer.optimize --peak-w 18 --energy-j 1.0   # RQ3 picker + Pareto plot
-python -m datacenter.scale_up --gpus 4096            # RQ4 facility scale-up
+python run_sweep.py --iters 300 --repeats 3 --out data/new_run.csv
 ```
 
-## On the Jetson Orin Nano (real data)
-```bash
-# 1) Confirm the power-mode IDs on YOUR board and fix them in run_sweep.py (NVPMODEL_IDS):
-sudo nvpmodel -q                # lists the modes/IDs for your JetPack
-sudo jetson_clocks              # (optional) lock clocks for repeatable runs
+## Relation to my thesis
 
-# 2) Collect the real config->waveform dataset:
-python run_sweep.py --iters 300 --repeats 3 --out data/waveforms.csv
+This is a side study. My M.Sc. thesis is on battery state-of-charge estimation: [OhioLINK](https://rave.ohiolink.edu/etdc/view?acc_num=akron1794576277167047).
 
-# 3) Train the predictor on measured data and run the optimizer against it:
-python -m predictor.train_predictor --data data/waveforms.csv --backend mlp
-python -m optimizer.optimize --data data/waveforms.csv --peak-w 20
-```
-
-## Things to plug in (marked `TODO` in code)
-- **TensorRT engine build** in `models/vision.py` (ONNX export is already done) and a
-  **TensorRT-LLM / llama.cpp GGUF** backend in `models/llm.py` for true INT4/INT8
-  decode power.
-- **Power-mode IDs** in `run_sweep.py` — verify against `nvpmodel -q`.
-- **OpenG2G wiring** in `datacenter/scale_up.py` — the analytic scaler is a labeled
-  placeholder; the CSV it exports is the real OpenG2G input.
-
-## Outputs
-- `data/waveforms.csv` — the config→waveform dataset (**Contribution 1**).
-- `results/predictor.pkl` + `results/predictor_metrics.json` — trained predictor + accuracy.
-- `results/pareto_front.csv` + `results/pareto.png` — the accuracy/speed/peak/energy trade-off.
-- `results/facility_power.csv` + `.png` — scaled facility profile (Part ii PoC).
-
-## Measurement caveat (kept honest, per the proposal)
-tegrastats / INA3221 sample at ~ms, so this captures **peak power and thermal
-transients** — not µs-scale di/dt. On-die nanosecond droop is out of scope.
+MIT License. Ardacan Yildiz, The University of Akron, 2026.

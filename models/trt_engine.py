@@ -15,7 +15,7 @@ Design choices (all deliberate, all documented)
   present at /usr/src/tensorrt/bin/trtexec on JetPack, and it hammers the engine in a
   tight loop — exactly the steady-state workload whose power we want to sample.
 * INT8 with NO calibration file: trtexec fabricates dynamic ranges. Accuracy is then
-  garbage — but this thesis's *sweep* measures the MACHINE, not accuracy (see METHODS.md):
+  garbage — but this *sweep* measures the MACHINE, not accuracy (see METHODS.md):
   the INT8 tensor-core kernels really run, so the INT8 *power waveform* is real. Accuracy
   is explicitly out of scope for the power sweep.
 * INT4 is weight-only in TensorRT and normally needs explicit Q/DQ (NVIDIA ModelOpt).

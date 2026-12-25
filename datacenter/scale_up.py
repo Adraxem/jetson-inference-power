@@ -2,7 +2,7 @@
 datacenter/scale_up.py — Part ii proof-of-concept (RQ4): turn one Orin's measured
 power trace into a facility-scale power profile.
 
-Two paths, matching the proposal:
+Two paths:
   * OpenG2G (arXiv:2605.05519): the intended tool. It replays real GPU power traces
     through a data-center + grid model. This module EXPORTS your Orin waveform in a
     trace format you can feed to an OpenG2G data-center block, and provides a simple
@@ -13,7 +13,7 @@ The analytic scaler is deliberately simple and clearly labeled as a placeholder 
 the real OpenG2G run: it tiles many GPUs with (a) a per-GPU count, (b) a request-
 arrival jitter so their bursts don't perfectly align, and (c) an optional synchronized
 fraction (training-style) that DOES align — reproducing the "everything pauses and
-resumes together" spikes described in the proposal (Fig. 1 shape).
+resumes together" spikes.
 
 Examples:
     python -m datacenter.scale_up --trace-from-config llama3.2-1b:INT8:1:MAXN --gpus 4096

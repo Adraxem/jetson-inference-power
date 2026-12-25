@@ -28,16 +28,16 @@ Pick whichever is easiest:
 
 **Git (if you push the folder to GitHub):**
 ```bash
-git clone <your-repo-url> thesis_experiment && cd thesis_experiment
+git clone https://github.com/Adraxem/jetson-inference-power.git && cd jetson-inference-power
 ```
 
 **scp from your PC (Orin and PC on same network):**
 ```bash
 # from your PC PowerShell, find the Orin IP with `ip addr` on the Orin first:
-scp -r "C:\Users\ardac\OneDrive\Desktop\thesis_experiment" user@<orin-ip>:~/
+scp -r jetson-inference-power user@<orin-ip>:~/
 ```
 
-**USB stick:** copy the folder over, then `cd ~/thesis_experiment`.
+**USB stick:** copy the folder over, then `cd ~/jetson-inference-power`.
 
 ---
 
@@ -78,7 +78,7 @@ AI Lab — the `jp6/cu126` part changes per JetPack.)
 image already has torch, torchvision, and TensorRT built for your board:
 ```bash
 sudo docker run -it --rm --runtime nvidia --network host \
-  -v ~/thesis_experiment:/work -w /work \
+  -v ~/jetson-inference-power:/work -w /work \
   nvcr.io/nvidia/l4t-pytorch:r36.2.0-pth2.2-py3    # <-- pick the tag for your L4T
 # inside the container:
 pip install pandas scikit-learn matplotlib scipy transformers peft accelerate
@@ -144,7 +144,7 @@ works but isn't the true low-precision number.
 ```bash
 python3 -m predictor.train_predictor --data data/waveforms.csv   # RQ2 on REAL data
 python3 -m optimizer.optimize --data data/waveforms.csv --peak-w 15
-python3 make_figures.py                        # auto-uses waveforms.csv once >=100 rows
+python3 figures.py                        # auto-uses waveforms.csv once >=100 rows
 python3 export_for_matlab.py --data data/waveforms.csv
 ```
 The predictor's R² on THIS data is your actual Q2 result (unlike the synthetic ~0.99).
@@ -152,8 +152,8 @@ The predictor's R² on THIS data is your actual Q2 result (unlike the synthetic 
 ## 9. Bring results back to your PC
 ```bash
 # from your PC:
-scp -r user@<orin-ip>:~/thesis_experiment/data   "C:\Users\ardac\OneDrive\Desktop\thesis_experiment\"
-scp -r user@<orin-ip>:~/thesis_experiment/results "C:\Users\ardac\OneDrive\Desktop\thesis_experiment\"
+scp -r user@<orin-ip>:~/jetson-inference-power/data   .
+scp -r user@<orin-ip>:~/jetson-inference-power/results .
 ```
 Then open `pareto_surface.m` in MATLAB for the interactive surface of the REAL data.
 

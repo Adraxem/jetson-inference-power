@@ -1,7 +1,6 @@
 name: CI
 
 # Runs the pipeline on synthetic data every push/PR to prove nothing is broken.
-# Gives you a green check on commits + a badge for the README (and feeds GitHub Actions).
 
 on:
   push:
@@ -30,8 +29,8 @@ jobs:
 
       - name: Smoke test the pipeline (synthetic power)
         run: |
-          python run_sweep.py --smoke --modes inference train
+          python run_sweep.py --smoke --modes inference train --out data/smoke.csv
           python -m predictor.synthetic
-          python -m predictor.train_predictor
-          python make_figures.py
-          python export_for_matlab.py
+          python -m predictor.train_predictor --out /tmp/predictor.pkl
+          python figures.py --out-dir /tmp/figures
+          python export_for_matlab.py --data data/waveforms.csv --out /tmp/surface_data.csv
